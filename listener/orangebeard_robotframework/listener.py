@@ -351,7 +351,7 @@ class listener(ListenerV2):
         is_pabot_run: bool = get_variable("PABOTLIBURI", None) is not None
 
         print(
-            "Orangebeard configured: \nEndpoint: " + config.endpoint + "\nProject: " + config.project + "\nTest Set: " + config.test_set + "\nDescription: " + config.description + "\nLog Level: " + self.loglevel)
+            "Orangebeard configured: \nEndpoint: " + config.endpoint + "\nProject: " + config.project + "\nTest Set: " + config.test_set + "\nDescription: " + (config.description or "") + "\nLog Level: " + self.loglevel)
 
         if config.testrun_uuid is None:
             if is_pabot_run:

@@ -12,41 +12,49 @@ jobs:
     outputs:
       releaseVersion: ${{ steps.exposeVersion.outputs.releaseVersion }}
 
+    permissions:
+      contents: write # push the version bump
+
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: "3.x"
-    - name: Bump version
-      uses: apowis/pyproject-bump-version@v0.0.1
-      with:
-        file_to_bump: "./listener/pyproject.toml"
-        bump_type: "minor"
-        main_branch: "main"
+    - name: Bump minor version
+      id: exposeVersion
+      run: |
+        python3 - <<'PY'
+        import os, re, sys
+        path = 'listener/pyproject.toml'
+        text = open(path, 'rb').read()
+        match = re.search(rb'(?m)^version = "(\d+)\.(\d+)\.(\d+)"', text)
+        if not match:
+            sys.exit(f'No version = "x.y.z" found in {path}')
+        version = f'{int(match[1])}.{int(match[2]) + 1}.0'
+        open(path, 'wb').write(text[:match.start()] + f'version = "{version}"'.encode() + text[match.end():])
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            print(f'releaseVersion={version}', file=output)
+        PY
     - name: Install pypa/build
-      working-directory: ./listener
-      run: >-
-        python3 -m
-        pip install
-        build
-        --user
+      run: python3 -m pip install build --user
     - name: Build a binary wheel and a source tarball
       working-directory: ./listener
       run: python3 -m build
+    # Committed once the build succeeds and before anything is released, so that a version is never used twice
+    - name: Commit version bump
+      env:
+        VERSION: ${{ steps.exposeVersion.outputs.releaseVersion }}
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit -m "Release $VERSION [skip ci]" -- listener/pyproject.toml
+        git push origin "HEAD:$GITHUB_REF_NAME"
     - name: Store the distribution packages
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: python-package-distributions
         path: listener/dist/
-    - name: Get version from pyproject.toml
-      uses: maybe-hello-world/pyproject-check-version@v4
-      id: versioncheck
-      with:
-        pyproject-path: "./listener/pyproject.toml"
-    - name: save version to output
-      id: exposeVersion
-      run: echo "releaseVersion=${{ steps.versioncheck.outputs.local_version }}" >> $GITHUB_OUTPUT
 
   publish-to-pypi:
     name: >-
@@ -61,7 +69,7 @@ jobs:
       id-token: write
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: listener/dist/
@@ -83,7 +91,7 @@ jobs:
 
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/

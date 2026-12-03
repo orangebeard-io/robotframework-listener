@@ -1,5 +1,5 @@
 [build-system]
-requires = [ "setuptools>=67.0",]
+requires = [ "setuptools>=77.0",]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,10 +7,10 @@ name = "orangebeard-robotframework"
 version = "2.21.0"
 description = "A robotframework listener for Orangebeard"
 readme = "README.MD"
-requires-python = ">=3.7"
+requires-python = ">=3.10"
 license = "AGPL-3.0-or-later"
 classifiers = [ "Programming Language :: Python :: 3", "Operating System :: OS Independent",]
-dependencies = [ "robotframework>=6.1.1", "orangebeard-client>=2.7.3",]
+dependencies = [ "robotframework>=6.1.1", "orangebeard-client>=2.11.0",]
 [[project.authors]]
 name = "Tom Heintzberger"
 email = "tom@orangebeard.io"

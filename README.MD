@@ -109,4 +109,10 @@ orangebeard-cli -x finish -id $testrunUuid
 This will start the run in Orangebeard (using json or environment autoconfig) and get the run's UUID in a variable. Then
 start the test run and finish the run upon process completion.
 
+The run has to be open. Every process asks Orangebeard for the state of the run before it reports to it. When the run is
+already finished or unknown (for example because the UUID is from an earlier pipeline), results reported to it would get
+lost. Each process then starts and finishes a run of its own, with the attribute `replaces_run`, and prints a warning.
+So start a run for every execution, and don't store its UUID in `orangebeard.json` or machine-wide in
+`ORANGEBEARD_TESTRUN_UUID`.
+
 For more CLI configuration options, see https://github.com/orangebeard-io/python-client?tab=readme-ov-file#cli or run `orangebeard-cli -h`

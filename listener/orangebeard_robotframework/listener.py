@@ -27,6 +27,8 @@ from pytz import reference
 from robot.libraries.BuiltIn import BuiltIn
 from robot.api.interfaces import ListenerV2
 
+from orangebeard_robotframework.existing_run import replace_when_closed
+
 tz = reference.LocalTimezone()
 
 
@@ -356,7 +358,7 @@ class listener(ListenerV2):
         if config.testrun_uuid is None:
             if is_pabot_run:
                 print(
-                    "WARNING: Detected a Pabot run without a test run uuid! This will result in separate executor runs in Orangebeard.")
+                    "WARNING: Detected a Pabot run without an open test run! This will result in separate executor runs in Orangebeard.")
 
             self.test_run_uuid = self.orangebeard_client.start_test_run(
                 StartTestRun(config.test_set, datetime.now(tz), config.description, config.attributes))
@@ -380,6 +382,7 @@ class listener(ListenerV2):
             config.attributes.append(Attribute("reference_url", reference_url))
         self.loglevel = get_variable("orangebeard_loglevel", "INFO")
         self.output_dir = get_variable("OUTPUT_DIR")
+        replace_when_closed(config)
         self.orangebeard_client = OrangebeardClient(orangebeard_config=config)
         return config
 

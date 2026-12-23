@@ -6,8 +6,17 @@ on:
       - main
 
 jobs:
+  # Nothing is built or published when a test fails on any Python version.
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets: inherit
+
   build:
     name: Build distribution
+    needs: tests
     runs-on: ubuntu-latest
     outputs:
       releaseVersion: ${{ steps.exposeVersion.outputs.releaseVersion }}
